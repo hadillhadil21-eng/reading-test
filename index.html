@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اختبار طلاقة القراءة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mute:#5c6b80;--line:#d5dde7;--ok:#1b7f4b;--err:#c1121f;--err-bg:#fde4e6;--last:#f4a300;--last-bg:#fff1cc;--btn:#14213d;--btn-ink:#fff;--skip:#9aa7b8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1622;--card:#182233;--ink:#e8eef7;--mute:#9db0c8;--line:#2b3a52;--ok:#4cc88a;--err:#ff6b76;--err-bg:#3a1a20;--last:#f4b63a;--last-bg:#3a2f12;--btn:#e8eef7;--btn-ink:#14213d;--skip:#66758c;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;font-size:17px;line-height:1.6;padding-bottom:90px}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:6px 0 12px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
+select,textarea,input[type=text],input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 14px;background:var(--btn);color:var(--btn-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--last);outline-offset:2px}
+.timer{font-size:56px;font-weight:800;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--err)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.seg button{flex:1;border-radius:0;background:transparent;color:var(--mute)}
+.seg button.on{background:var(--btn);color:var(--btn-ink)}
+#text{line-height:2.3;font-size:21px;text-align:right;user-select:none;-webkit-user-select:none}
+.w{display:inline-block;padding:0 5px;margin:1px;border-radius:7px;cursor:pointer}
+.w.err{background:var(--err-bg);color:var(--err);text-decoration:line-through}
+.w.last{outline:3px solid var(--last);background:var(--last-bg)}
+.w.skip{color:var(--skip)}
+.seg button.need{outline:3px solid var(--last);outline-offset:-3px;color:var(--ink)}
+.w.sg{border-bottom:3px dashed var(--last)}
+#asrbox{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:15px}
+#asrbox details{margin-top:6px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;text-align:center}
+.stat{background:var(--bg);border-radius:10px;padding:8px}
+.stat b{display:block;font-size:26px;font-weight:800}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.big{grid-column:span 2;background:var(--btn);color:var(--btn-ink)}
+.stat.big span{color:inherit;opacity:.8}.stat.big b{font-size:40px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;max-width:none}
+.bar button{flex:1;font-size:19px;padding:14px}
+.bar #go.stop{background:var(--err);color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+small{color:var(--mute)}
+audio{width:100%;margin-top:8px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>اختبار طلاقة القراءة</h1>
+
+<section class="card" id="setup">
+  <label for="tsel">النصوص المحفوظة</label>
+  <div class="row" style="align-items:center;margin-bottom:8px"><select id="tsel" style="flex:3"></select><button class="ghost" id="tadd">نص جديد</button><button class="ghost" id="tdel">حذف</button></div>
+  <label for="src">نص الاختبار (الصقه هنا)</label>
+  <textarea id="src" placeholder="الصق النص هنا ثم اضغط «اعتمد النص»"></textarea>
+  <div class="row" style="margin-top:10px">
+    <div><label for="dur">المدة (ثانية)</label><input id="dur" type="number" inputmode="numeric" value="60" min="10" max="300"></div>
+    
+  </div>
+  <label for="roster" style="margin-top:10px">قائمة التلاميذ (اسم في كل سطر)</label>
+  <textarea id="roster" placeholder="أحمد بن علي&#10;سارة محمد&#10;..."></textarea>
+  <label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="rec" checked> تسجيل الصوت (للمراجعة لاحقًا)</label>
+  <label style="margin-top:8px;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="asr"> الاقتراح الآلي (تجريبي): يقترح الأخطاء ويعطّل التسجيل الصوتي</label>
+  <label style="margin-top:8px;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="autot" checked> تبديل النص تلقائيًا مع كل تلميذ جديد</label>
+  <label style="margin-top:8px;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="snd" checked> صوت للبدء وصوت للتوقف</label>
+  <button id="apply" style="width:100%;margin-top:10px">اعتمد النص</button>
+</section>
+
+<section id="test" hidden>
+  <div class="card">
+    <label for="nm">التلميذ</label>
+    <div class="row" style="align-items:center;margin-bottom:8px"><select id="nm" style="flex:3"><option value="">(بدون اسم)</option></select><button class="ghost" id="abs">غائب</button></div>
+    <label for="tsw">النص</label>
+    <div class="row" style="align-items:center;margin-bottom:8px"><select id="tsw" style="flex:3"></select><button class="ghost" id="trand">نص آخر</button></div>
+    <div class="timer" id="clock">01:00</div>
+    <div class="seg" id="modes">
+      <button data-m="err" class="on">وسم الأخطاء</button>
+      <button data-m="last">تحديد آخر كلمة</button>
+    </div>
+    <div id="text"></div>
+    <div id="asrbox" hidden></div>
+    <p class="hint" id="hint">اضغط كلمة لوسمها خطأ، واضغطها ثانية لإلغاء الوسم. في وضع «آخر كلمة» اضغط الكلمة التي وصل إليها التلميذ.</p>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat big"><b id="s-wcpm">0</b><span>كلمات صحيحة في الدقيقة</span></div>
+      <div class="stat"><b id="s-read">0</b><span>كلمات مقروءة</span></div>
+      <div class="stat"><b id="s-ok">0</b><span>كلمات صحيحة</span></div>
+      <div class="stat"><b id="s-err">0</b><span>أخطاء</span></div>
+      <div class="stat"><b id="s-acc">0%</b><span>الدقة</span></div>
+    </div>
+    <div class="row" style="margin-top:10px;align-items:end">
+      <div><label for="secs">الزمن المحسوب (ثانية)</label><input id="secs" type="number" inputmode="numeric" value="60" min="1"></div>
+      <button id="save">احفظ النتيجة</button>
+    </div>
+    <audio id="player" controls hidden></audio>
+  </div>
+
+  <div class="card">
+    <b>النتائج المحفوظة</b>
+    <small style="display:block">أعلى نتيجة تأخذ 10، وتُحسب البقية بالنسبة إليها.</small>
+    <select id="rnd" style="margin:8px 0"><option value="0.01">النقطة بدون تقريب</option><option value="0.25">تقريب إلى ربع نقطة</option><option value="0.5" selected>تقريب إلى نصف نقطة</option><option value="1">تقريب إلى نقطة كاملة</option></select>
+    <div class="row" style="margin-bottom:8px"><button id="xl">تصدير Excel</button><button class="ghost" id="copy">نسخ الجدول</button></div>
+    <div id="list"><small>لا توجد نتائج بعد.</small></div>
+    <div id="abslist" style="margin-top:8px"></div>
+    <small id="agr" style="display:block;margin-top:6px"></small>
+  </div>
+  <button class="ghost" id="edit" style="width:100%">تغيير النص أو الإعدادات</button>
+  <button class="ghost" id="clr" style="width:100%;margin-top:8px">مسح كل النتائج (قسم جديد)</button>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<div class="bar" id="bar" hidden>
+  <button id="go">ابدأ</button>
+  <button class="ghost" id="next">تلميذ جديد</button>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var words=[],errs={},last=-1,mode='err',state='idle',t0=0,tick=null,dur=60,elapsed=0,saved=[],stream=null,mr=null,chunks=[];
+var texts=[''],cur=0,absent={};
+var sg=null,sl=-1,heard='',rc=null,rcOn=false,suggDone=true,asrBase='',asrCur='';
+var SEED_TEXTS2=['فِي الصَّبَاحِ أَسْتَيْقِظُ بَاكِرًا وَأَغْسِلُ وَجْهِي وَأَرْتَدِي مِئْزَرِي. أَحْمِلُ مِحْفَظَتِي وَأَذْهَبُ إِلَى الْمَدْرَسَةِ مَعَ صَدِيقِي سَمِير. عِنْدَ الْبَابِ نُسَلِّمُ عَلَى الْمُعَلِّمِ وَالْمُدِيرِ. نَدْخُلُ بِهُدُوءٍ وَنَقِفُ فِي الصَّفِّ. نَرْفَعُ الْعَلَمَ وَنُنْشِدُ النَّشِيدَ الْوَطَنِيَّ. ثُمَّ يَدُقُّ الْجَرَسُ فَنَمْشِي إِلَى الْقِسْمِ فِي نِظَامٍ. أَجْلِسُ فِي مَكَانِي وَأُخْرِجُ كِتَابِي وَدَفْتَرِي وَقَلَمِي. أَنْظُرُ إِلَى الْمُعَلِّمِ وَأَنْتَظِرُ بِدَايَةَ الدَّرْسِ بِفَرَحٍ كَبِيرٍ.',
+'دَخَلَ الْمُعَلِّمُ إِلَى الْقِسْمِ فَوَقَفْنَا وَقُلْنَا صَبَاحَ الْخَيْرِ. جَلَسْنَا فِي أَمَاكِنِنَا. قَالَ الْمُعَلِّمُ: افْتَحُوا كِتَابَ الْقِرَاءَةِ. رَفَعْتُ يَدِي لِأُجِيبَ عَنِ السُّؤَالِ. فَقَالَ: أَحْسَنْتَ يَا سَمِير. كَتَبْنَا الدَّرْسَ فِي الدَّفْتَرِ بِخَطٍّ جَمِيلٍ. وَبَعْدَ أَنِ انْتَهَيْنَا نَظَّفَ زَمِيلِي السَّبُّورَةَ. أُحِبُّ قِسْمَنَا لِأَنَّهُ نَظِيفٌ وَجَمِيلٌ، وَأُحِبُّ مُعَلِّمِي لِأَنَّهُ يَشْرَحُ لَنَا الدَّرْسَ بِصَبْرٍ وَيُسَاعِدُ مَنْ لَمْ يَفْهَمْ.',
+'دَقَّ الْجَرَسُ فَخَرَجْنَا إِلَى السَّاحَةِ نَلْعَبُ. بَعْدَ قَلِيلٍ ذَهَبْنَا إِلَى الْمَطْعَمِ. وَقَفْنَا فِي صَفٍّ طَوِيلٍ بِهُدُوءٍ. أَخَذْتُ صَحْنًا مِنَ الْأَرُزِّ وَقِطْعَةَ لَحْمٍ وَكَأْسًا مِنَ الْمَاءِ. جَلَسْتُ مَعَ أَصْدِقَائِي عَلَى الطَّاوِلَةِ. قُلْتُ لِسَمِيرٍ: هَلْ تُرِيدُ خُبْزًا؟ فَشَكَرَنِي وَأَخَذَ قِطْعَةً. أَكَلْنَا بِبُطْءٍ وَتَحَدَّثْنَا بِصَوْتٍ مُنْخَفِضٍ. وَبَعْدَ الْأَكْلِ شَكَرْنَا عَامِلَةَ الْمَطْعَمِ وَوَضَعْنَا الصُّحُونَ فِي مَكَانِهَا ثُمَّ غَسَلْنَا أَيْدِيَنَا.',
+'قَالَتْ سَلْمَى لِصَدِيقَتِهَا مُنَى: هَلْ رَاجَعْتِ دَرْسَ الْيَوْمِ؟ قَالَتْ مُنَى: نَعَمْ، رَاجَعْتُهُ مَعَ أُمِّي فِي الْبَيْتِ. قَالَتْ سَلْمَى: أَنَا لَمْ أَفْهَمِ الدَّرْسَ جَيِّدًا. قَالَتْ مُنَى: لَا تَحْزَنِي، سَأَشْرَحُهُ لَكِ. ثُمَّ جَاءَ الْمُعَلِّمُ وَسَأَلَ: مَنْ يُرِيدُ أَنْ يَسْأَلَ؟ رَفَعَتْ سَلْمَى يَدَهَا وَقَالَتْ: يَا مُعَلِّمِي، أَعِدِ الشَّرْحَ مِنْ فَضْلِكَ. شَرَحَ الْمُعَلِّمُ الدَّرْسَ مَرَّةً ثَانِيَةً، فَهِمَتْ سَلْمَى وَقَالَتْ: شُكْرًا لَكَ يَا مُعَلِّمِي، وَشُكْرًا لَكِ يَا مُنَى.',
+'دَقَّ الْجَرَسُ فِي نِهَايَةِ الْيَوْمِ فَفَرِحْنَا كَثِيرًا. وَضَعْنَا الْأَدَوَاتِ فِي الْمَحَافِظِ وَرَفَعْنَا الْكَرَاسِيَ فَوْقَ الطَّاوِلَاتِ. قَالَ الْمُعَلِّمُ: إِلَى اللِّقَاءِ يَا أَوْلَادِي، وَلَا تَنْسَوُا الْوَاجِبَ. خَرَجْنَا مِنَ الْقِسْمِ فِي هُدُوءٍ وَمَشَيْنَا فِي الصَّفِّ إِلَى الْبَابِ. كَانَ أَبِي يَنْتَظِرُنِي أَمَامَ الْمَدْرَسَةِ. سَلَّمْتُ عَلَيْهِ وَقُلْتُ لَهُ: كَانَ يَوْمًا جَمِيلًا. وَفِي الطَّرِيقِ إِلَى الْبَيْتِ حَدَّثْتُهُ عَمَّا تَعَلَّمْتُ الْيَوْمَ وَكُنْتُ سَعِيدًا جِدًّا.'];
+var SEED_TEXTS=['في الصباح أستيقظ باكرا وأغسل وجهي وأرتدي مئزري. أحمل محفظتي وأذهب إلى المدرسة مع صديقي سمير. عند الباب نسلم على المعلم والمدير. ندخل بهدوء ونقف في الصف. نرفع العلم وننشد النشيد الوطني. ثم يدق الجرس فنمشي إلى القسم في نظام. أجلس في مكاني وأخرج كتابي ودفتري وقلمي. أنظر إلى المعلم وأنتظر بداية الدرس بفرح كبير.',
+'دخل المعلم إلى القسم فوقفنا وقلنا صباح الخير. جلسنا في أماكننا. قال المعلم افتحوا كتاب القراءة. رفعت يدي لأجيب عن السؤال. فقال أحسنت يا سمير. كتبنا الدرس في الدفتر بخط جميل. وبعد أن انتهينا نظف زميلي السبورة. أحب قسمنا لأنه نظيف وجميل، وأحب معلمي لأنه يشرح لنا الدرس بصبر ويساعد من لم يفهم.',
+'دق الجرس فخرجنا إلى الساحة نلعب. بعد قليل ذهبنا إلى المطعم. وقفنا في صف طويل بهدوء. أخذت صحنا من الأرز وقطعة لحم وكأسا من الماء. جلست مع أصدقائي على الطاولة. قلت لسمير هل تريد خبزا؟ فشكرني وأخذ قطعة. أكلنا ببطء وتحدثنا بصوت منخفض. وبعد الأكل شكرنا عاملة المطعم ووضعنا الصحون في مكانها ثم غسلنا أيدينا.',
+'قالت سلمى لصديقتها منى هل راجعت درس اليوم؟ قالت منى نعم راجعته مع أمي في البيت. قالت سلمى أنا لم أفهم الدرس جيدا. قالت منى لا تحزني سأشرحه لك. ثم جاء المعلم وسأل من يريد أن يسأل؟ رفعت سلمى يدها وقالت يا معلمي أعد الشرح من فضلك. شرح المعلم الدرس مرة ثانية فهمت سلمى وقالت شكرا لك يا معلمي وشكرا لك يا منى.',
+'دق الجرس في نهاية اليوم ففرحنا كثيرا. وضعنا الأدوات في المحافظ ورفعنا الكراسي فوق الطاولات. قال المعلم إلى اللقاء يا أولادي ولا تنسوا الواجب. خرجنا من القسم في هدوء ومشينا في الصف إلى الباب. كان أبي ينتظرني أمام المدرسة. سلمت عليه وقلت له كان يوما جميلا. وفي الطريق إلى البيت حدثته عما تعلمت اليوم وكنت سعيدا جدا.'];
+var SEED_ROSTER='';
+try{var s=localStorage.getItem('rf_saved');if(s)saved=JSON.parse(s);var tx=localStorage.getItem('rf_text');if(tx)texts=[tx];var ts=localStorage.getItem('rf_texts');if(ts){var ar=JSON.parse(ts);if(ar.length)texts=ar}var rs=localStorage.getItem('rf_roster');if(rs)$('roster').value=rs}catch(e){}
+try{
+  if(localStorage.getItem('rf_seed')!=='1'){texts=SEED_TEXTS.slice();cur=0;$('roster').value=SEED_ROSTER;
+    localStorage.setItem('rf_texts',JSON.stringify(texts));localStorage.setItem('rf_roster',SEED_ROSTER);localStorage.setItem('rf_seed','1')}
+  if(localStorage.getItem('rf_seed_t2')!=='1'){texts=SEED_TEXTS2.slice();cur=0;localStorage.setItem('rf_texts',JSON.stringify(texts));localStorage.setItem('rf_seed_t2','1')}
+  var absRaw=localStorage.getItem('rf_absent');if(absRaw)absent=JSON.parse(absRaw);
+}catch(e){if(texts.length<2&&!texts[0]){texts=SEED_TEXTS.slice();$('roster').value=SEED_ROSTER}}
+fillTexts();$('src').value=texts[cur];fillRoster();
+
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function render(){
+  var h='';
+  words.forEach(function(w,i){
+    var c='w';if(errs[i])c+=' err';if(i===last)c+=' last';if(last>=0&&i>last)c+=' skip';if(sg&&sg[i])c+=' sg';
+    h+='<span class="'+c+'" data-i="'+i+'">'+w+'</span> ';
+  });
+  $('text').innerHTML=h;stats();
+}
+function stats(){
+  var mb=$('modes').children[1],need=(state==='done'&&last<0);
+  if(mb)mb.classList.toggle('need',need);
+  $('hint').textContent=need?'انتهى الوقت. اضغط «تحديد آخر كلمة» ثم الكلمة التي وصل إليها التلميذ. أو اضغط الكلمة مطوّلًا. بدون ذلك تبقى النتيجة صفرًا.':'وضع «وسم الأخطاء»: اضغط الكلمة لتشطبها خطأ، واضغطها ثانية لإلغاء الوسم. وضع «تحديد آخر كلمة»: اضغط الكلمة التي وصل إليها التلميذ. تُحسب الأخطاء فقط حتى هذه الكلمة. أو اضغط الكلمة مطوّلًا (نصف ثانية) في أي وضع لتحديدها آخر كلمة.';
+  var read=last+1,e=0;for(var i=0;i<read;i++)if(errs[i])e++;
+  var ok=Math.max(0,read-e),secs=Math.max(1,+$('secs').value||dur);
+  $('s-read').textContent=read;$('s-err').textContent=e;$('s-ok').textContent=ok;
+  $('s-acc').textContent=(read?Math.round(ok/read*100):0)+'%';
+  $('s-wcpm').textContent=Math.round(ok*60/secs);
+  return {read:read,err:e,ok:ok,secs:secs,wcpm:Math.round(ok*60/secs),acc:read?Math.round(ok/read*100):0};
+}
+function reset(){errs={};last=-1;state='idle';elapsed=0;clearInterval(tick);
+  $('clock').textContent=fmt(dur);$('clock').classList.remove('low');
+  $('go').textContent='ابدأ';$('go').classList.remove('stop');$('secs').value=dur;
+  $('player').hidden=true;$('player').removeAttribute('src');sg=null;sl=-1;heard='';suggDone=true;stopAsr(true);$('asrbox').hidden=true;updAbs();render();}
+
+$('apply').onclick=function(){
+  var t=$('src').value.trim().split(/\s+/).filter(Boolean);
+  if(t.length<5){var ab=$('apply');ab.textContent='النص قصير جدًا، الصق نصًا أطول';setTimeout(function(){ab.textContent='اعتمد النص'},2500);return}
+  words=t;dur=Math.min(300,Math.max(10,+$('dur').value||60));
+  try{saveTexts();localStorage.setItem('rf_roster',$('roster').value)}catch(e){}
+  fillRoster();
+  $('setup').hidden=true;$('test').hidden=false;$('bar').hidden=false;reset();drawList();window.scrollTo(0,0);
+};
+$('edit').onclick=function(){$('setup').hidden=false;$('test').hidden=true;$('bar').hidden=true;stopRec()};
+
+var lpT=null,lpFired=false;
+function lpClear(){clearTimeout(lpT);lpT=null}
+$('text').addEventListener('pointerdown',function(ev){
+  var el=ev.target.closest('.w');if(!el)return;lpFired=false;lpClear();
+  lpT=setTimeout(function(){lpFired=true;var i=+el.dataset.i;last=(last===i?-1:i);if(navigator.vibrate)navigator.vibrate(40);render()},500);
+});
+['pointerup','pointercancel','pointerleave'].forEach(function(n){$('text').addEventListener(n,lpClear)});
+$('text').addEventListener('contextmenu',function(ev){ev.preventDefault()});
+$('text').onclick=function(ev){
+  if(lpFired){lpFired=false;return}
+  var el=ev.target.closest('.w');if(!el)return;var i=+el.dataset.i;
+  if(mode==='last'){last=(last===i?-1:i)}else{errs[i]=!errs[i]}
+  render();
+};
+$('modes').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;mode=b.dataset.m;
+  [].forEach.call($('modes').children,function(x){x.classList.toggle('on',x===b)})};
+
+function startRec(){
+  if(!$('rec').checked||!navigator.mediaDevices)return;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    stream=st;chunks=[];mr=new MediaRecorder(st);
+    mr.ondataavailable=function(e){chunks.push(e.data)};
+    mr.onstop=function(){var p=$('player');p.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));p.hidden=false};
+    mr.start();
+  }).catch(function(){});
+}
+function stopRec(){try{if(mr&&mr.state!=='inactive')mr.stop()}catch(e){}
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+
+var ac=null;
+function beep(kind){
+  if(!$('snd').checked)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    var seq=kind==='start'?[[1000,0,0.35]]:[[560,0,0.5],[560,0.65,0.5],[560,1.3,0.9]];
+    var t=ac.currentTime+0.02;
+    seq.forEach(function(s){
+      var o=ac.createOscillator(),g=ac.createGain(),a=t+s[1],e=a+s[2];
+      o.type='square';o.frequency.value=s[0];
+      g.gain.setValueAtTime(0.0001,a);g.gain.exponentialRampToValueAtTime(0.6,a+0.02);
+      g.gain.setValueAtTime(0.6,e-0.05);g.gain.exponentialRampToValueAtTime(0.0001,e);
+      o.connect(g);g.connect(ac.destination);o.start(a);o.stop(e+0.02);
+    });
+  }catch(e){}
+}
+function finish(auto){
+  clearInterval(tick);state='done';stopRec();stopAsr();if(auto)beep('stop');
+  elapsed=Math.min(dur,(Date.now()-t0)/1000);
+  $('secs').value=auto?dur:Math.max(1,Math.round(elapsed));
+  $('go').textContent='أعد الاختبار';$('go').classList.remove('stop');
+  if(navigator.vibrate)navigator.vibrate(auto?[300,100,300]:100);
+  
+  stats();
+}
+$('go').onclick=function(){
+  if(state==='idle'){
+    state='run';t0=Date.now();beep('start');
+    if(useAsr())startAsr();else{startRec();if($('asr').checked){var bx=$('asrbox');bx.hidden=false;bx.textContent='المتصفح لا يدعم الاقتراح الآلي (استعمل كروم على أندرويد).'}}
+    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
+    $('go').textContent='توقّف (أنهى التلميذ)';$('go').classList.add('stop');
+    tick=setInterval(function(){
+      var left=dur-(Date.now()-t0)/1000;
+      $('clock').textContent=fmt(left);$('clock').classList.toggle('low',left<=10);
+      if(left<=0)finish(true);
+    },200);
+  }else if(state==='run'){finish(false)}
+  else{reset()}
+};
+$('secs').oninput=stats;
+function names(){return $('roster').value.split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+function fillRoster(){
+  var cur=$('nm').value,n=names(),done={};
+  saved.forEach(function(r){done[r.name]=1});
+  $('nm').innerHTML=n.length?n.map(function(x){var e=x.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');return '<option value="'+e+'">'+(done[x]?'✓ ':absent[x]?'✗ ':'')+e+(absent[x]&&!done[x]?' (غائب)':'')+'</option>'}).join(''):'<option value="">(بدون اسم)</option>';
+  if(n.indexOf(cur)>=0)$('nm').value=cur;
+}
+function selectNext(){
+  var n=names(),i=n.indexOf($('nm').value);
+  for(var k=1;k<=n.length;k++){var c=n[(i+k)%n.length];if(!absent[c]&&!saved.some(function(r){return r.name===c})){$('nm').value=c;return true}}return false
+}
+$('next').onclick=function(){
+  var ok=selectNext(),hasN=names().length>0;
+  if($('autot').checked&&texts.length>1&&(ok||!hasN)){var n=cur;while(n===cur)n=Math.floor(Math.random()*texts.length);useText(n)}else reset();
+  if(!ok&&hasN)flash(this,'انتهى كل التلاميذ');
+  window.scrollTo(0,0)};
+
+function label(i){var w=(texts[i]||'').trim().split(/\s+/).filter(Boolean).slice(0,4).join(' ');return 'نص '+(i+1)+(w?': '+w+'…':' (فارغ)')}
+function fillTexts(){
+  var h=texts.map(function(_,i){return '<option value="'+i+'">'+label(i).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');
+  $('tsel').innerHTML=h;$('tsw').innerHTML=h;$('tsel').value=cur;$('tsw').value=cur;
+}
+function saveTexts(){texts[cur]=$('src').value;try{localStorage.setItem('rf_texts',JSON.stringify(texts))}catch(e){}fillTexts()}
+function useText(i){
+  cur=i;$('src').value=texts[i];
+  words=(texts[i]||'').trim().split(/\s+/).filter(Boolean);
+  fillTexts();reset();
+}
+$('src').oninput=function(){texts[cur]=this.value;try{localStorage.setItem('rf_texts',JSON.stringify(texts))}catch(e){}};
+$('tsel').onchange=function(){texts[cur]=$('src').value;cur=+this.value;$('src').value=texts[cur];fillTexts()};
+$('tadd').onclick=function(){texts[cur]=$('src').value;texts.push('');cur=texts.length-1;$('src').value='';saveTexts();$('src').focus()};
+$('tdel').onclick=function(){
+  var b=this;
+  if(b.dataset.c){delete b.dataset.c;b.textContent='حذف';
+    if(texts.length>1){texts.splice(cur,1);cur=Math.min(cur,texts.length-1)}else texts[0]='';
+    $('src').value=texts[cur];saveTexts();return}
+  b.dataset.c=1;b.textContent='تأكيد؟';
+  setTimeout(function(){if(b.dataset.c){delete b.dataset.c;b.textContent='حذف'}},2500);
+};
+$('tsw').onchange=function(){if(state==='run'){this.value=cur;return}useText(+this.value)};
+$('trand').onclick=function(){
+  if(state==='run'||texts.length<2)return;
+  var n=cur;while(n===cur)n=Math.floor(Math.random()*texts.length);
+  useText(n);
+};
+function persist(){try{localStorage.setItem('rf_saved',JSON.stringify(saved))}catch(e){}}
+$('save').onclick=function(){
+  var r=stats();r.txt=cur+1;r.last=last;r.errsIdx=Object.keys(errs).filter(function(k){return errs[k]}).map(Number);if(sg){r.sg=Object.keys(sg).map(Number);r.sl=sl;r.agree=agreeNow()}r.name=$('nm').value.trim()||('تلميذ '+(saved.length+1));
+  var ix=saved.findIndex(function(x){return x.name===r.name});
+  if(ix>=0)saved[ix]=r;else saved.push(r);
+  persist();drawList();fillRoster();
+};
+function drawList(){
+  var ag=Object.keys(absent);var ags=saved.filter(function(r){return r.agree!=null});$('agr').textContent=ags.length?'متوسط اتفاق الاقتراح الآلي مع تصحيحك: '+Math.round(ags.reduce(function(a,r){return a+r.agree},0)/ags.length)+'% (من '+ags.length+' تلميذ)':'';$('abslist').innerHTML=ag.length?'<small>الغائبون: '+ag.map(function(x){return x.replace(/</g,'&lt;')}).join('، ')+'</small>':'';
+  if(!saved.length){$('list').innerHTML='<small>لا توجد نتائج بعد.</small>';return}
+  $('list').innerHTML=saved.map(function(r,i){
+    return '<div class="item"><span><b>'+r.name.replace(/</g,'&lt;')+'</b><br><small>نص '+(r.txt||'-')+' · مقروءة '+r.read+' · أخطاء '+r.err+' · دقة '+r.acc+'%'+(r.agree!=null?' · اتفاق الآلة '+r.agree+'%':'')+'</small></span><span><b style="font-size:22px">'+scoreOf(r)+'/10</b> <small>('+r.wcpm+' ك/د)</small> <button class="ghost" data-d="'+i+'" style="padding:6px 10px">حذف</button></span></div>';
+  }).join('');
+}
+$('list').onclick=function(ev){var b=ev.target.closest('[data-d]');if(!b)return;
+  if(b.dataset.c){saved.splice(+b.dataset.d,1);persist();drawList();return}
+  b.textContent='تأكيد؟';b.dataset.c=1;setTimeout(function(){if(b.isConnected){b.textContent='حذف';delete b.dataset.c}},2500)};
+function scoreOf(r){var mx=0;saved.forEach(function(x){if(x.wcpm>mx)mx=x.wcpm});var st=+$('rnd').value||0.01;var v=mx?Math.min(10,Math.round(r.wcpm/mx*10/st)*st):0;return +v.toFixed(2)}
+function rowsData(){
+  var h=['الاسم','النص','مقروءة','صحيحة','أخطاء','الدقة %','كلمات صحيحة/د','النقطة /10','اتفاق الآلة %'];
+  var rows=saved.map(function(r){return [r.name,r.txt||'',r.read,r.ok,r.err,r.acc,r.wcpm,scoreOf(r),r.agree!=null?r.agree:'']});
+  Object.keys(absent).forEach(function(n){if(!saved.some(function(r){return r.name===n}))rows.push([n,'','','','','','','غائب'])});
+  return [h].concat(rows);
+}
+function csvLine(a){return a.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}
+function flash(b,t){var o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent=t;setTimeout(function(){b.textContent=o},2200)}
+$('rnd').onchange=drawList;
+function useAsr(){return $('asr').checked&&(window.SpeechRecognition||window.webkitSpeechRecognition)}
+function nrm(w){return w.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A0-9]/g,'')}
+function lev(a,b){var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function sim(a,b){var m=Math.max(a.length,b.length);return m?1-lev(a,b)/m:1}
+function alignWords(ref,hyp){
+  var n=ref.length,m=hyp.length,D=[],B=[],i,j;
+  for(i=0;i<=n;i++){D[i]=[];B[i]=[]}
+  D[0][0]=0;
+  for(j=1;j<=m;j++){D[0][j]=D[0][j-1]+0.6;B[0][j]='i'}
+  for(i=1;i<=n;i++){D[i][0]=D[i-1][0]+1;B[i][0]='d';
+    for(j=1;j<=m;j++){
+      var s=sim(ref[i-1],hyp[j-1]),v=D[i-1][j-1]+(s>=0.75?0:1),b='m',dl=D[i-1][j]+1,ins=D[i][j-1]+0.6;
+      if(dl<v){v=dl;b='d'}if(ins<v){v=ins;b='i'}
+      D[i][j]=v;B[i][j]=b}}
+  var bi=0;for(i=0;i<=n;i++)if(D[i][m]<=D[bi][m])bi=i;
+  var st=[],a=bi,c=m;
+  while(a>0||c>0){var o=B[a][c];
+    if(a>0&&c>0&&o==='m'){st[a-1]=sim(ref[a-1],hyp[c-1])>=0.75?'m':'s';a--;c--}
+    else if(a>0&&(o==='d'||c===0)){st[a-1]='d';a--}
+    else{c--}}
+  var last=-1,errs=[];
+  for(i=0;i<bi;i++)if(st[i]==='m'||st[i]==='s')last=i;
+  for(i=0;i<=last;i++)if(st[i]!=='m')errs.push(i);
+  return {last:last,errs:errs};
+}
+function startAsr(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,box=$('asrbox');
+  asrBase='';asrCur='';suggDone=false;rcOn=true;
+  box.hidden=false;box.textContent='الاقتراح الآلي يستمع…';
+  rc=new SR();rc.lang='ar-DZ';rc.continuous=true;rc.interimResults=true;
+  rc.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';asrCur=s};
+  rc.onerror=function(e){if(e.error==='no-speech'||e.error==='aborted')return;rcOn=false;rc.failed=true;box.textContent='الاقتراح الآلي غير متاح. رمز الخطأ: '+e.error+(e.error==='not-allowed'||e.error==='service-not-allowed'?' (الصفحة لا تملك إذن الميكروفون هنا، افتحها في كروم مباشرة).':e.error==='network'?' (تحقق من الاتصال بالإنترنت).':'')};
+  rc.onend=function(){asrBase+=' '+asrCur;asrCur='';if(rcOn){try{rc.start()}catch(x){}}else doSuggest()};
+  try{rc.start()}catch(e){rc.failed=true;box.textContent='تعذّر تشغيل الاقتراح الآلي.'}
+}
+function stopAsr(quiet){
+  if(!rc)return;rcOn=false;
+  if(quiet){rc.onend=null;rc.onresult=null;try{rc.abort()}catch(e){}return}
+  try{rc.stop()}catch(e){}
+  setTimeout(doSuggest,2000);
+}
+function doSuggest(){
+  if(suggDone)return;suggDone=true;
+  var box=$('asrbox');if(rc&&rc.failed)return;
+  heard=(asrBase+' '+asrCur).trim();
+  var hyp=heard.split(/\s+/).map(nrm).filter(Boolean);
+  if(!hyp.length){box.textContent='لم يلتقط الاقتراح الآلي كلامًا. راجع الميكروفون والاتصال.';return}
+  var res=alignWords(words.map(nrm),hyp);
+  sg={};res.errs.forEach(function(i){sg[i]=true});sl=res.last;
+  render();
+  box.innerHTML='<div>الاقتراح الآلي: <b>'+res.errs.length+'</b> أخطاء مقترحة (تحتها خط متقطّع)، وآخر كلمة مقترحة: رقم <b>'+(sl+1)+'</b>.</div><button id="sgapply" style="margin-top:8px">طبّق الاقتراح (يستبدل وسمك)</button><details><summary>ما سمعه الجهاز</summary><div id="hd"></div></details><div class="hint">الجهاز قد يصحّح خطأ التلميذ من تلقاء نفسه، فاعتمد أذنك أولًا.</div>';
+  $('hd').textContent=heard;
+  $('sgapply').onclick=function(){errs={};Object.keys(sg).forEach(function(k){errs[k]=true});last=sl;render()};
+}
+function agreeNow(){
+  var n=Math.max(last,sl)+1;if(n<1)return null;var same=0;
+  for(var i=0;i<n;i++){var f=i>last?2:(errs[i]?1:0),m=i>sl?2:(sg[i]?1:0);if(f===m)same++}
+  return Math.round(same/n*100);
+}
+function persistAbs(){try{localStorage.setItem('rf_absent',JSON.stringify(absent))}catch(e){}}
+function updAbs(){$('abs').textContent=absent[$('nm').value]?'حاضر':'غائب'}
+$('nm').onchange=updAbs;
+$('abs').onclick=function(){
+  var nm=$('nm').value;if(!nm)return;
+  if(absent[nm])delete absent[nm];else absent[nm]=1;
+  persistAbs();fillRoster();drawList();
+  if(absent[nm]){selectNext();reset()}else updAbs();
+};
+$('xl').onclick=async function(){
+  var b=this;
+  if(!saved.length){flash(b,'لا توجد نتائج بعد');return}
+  try{
+    var dl=window.claude&&await claude.use('downloads');
+    if(!dl){dl={save:function(o){var bl=new Blob([o.data],{type:'application/octet-stream'});var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();return Promise.resolve()}}}
+    var rows=rowsData(),data,name;
+    if(window.XLSX){
+      var ws=XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols']=[{wch:22},{wch:6},{wch:9},{wch:9},{wch:8},{wch:9},{wch:14},{wch:10}];
+      var wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+      XLSX.utils.book_append_sheet(wb,ws,'النتائج');
+      var ws2=XLSX.utils.aoa_to_sheet([['الاسم','النص','آخر كلمة (تصحيحك)','أخطاؤك (أرقام الكلمات)','اقتراح الآلة (أرقام الكلمات)','آخر كلمة (الآلة)']].concat(saved.filter(function(r){return r.errsIdx}).map(function(r){return [r.name,r.txt||'',r.last+1,r.errsIdx.map(function(x){return x+1}).join(' '),r.sg?r.sg.map(function(x){return x+1}).join(' '):'',r.sl!=null?r.sl+1:'']})));
+      ws2['!cols']=[{wch:22},{wch:6},{wch:16},{wch:28},{wch:28},{wch:16}];
+      XLSX.utils.book_append_sheet(wb,ws2,'تفاصيل الكلمات');
+      data=XLSX.write(wb,{type:'array',bookType:'xlsx'});name='نتائج-القراءة.xlsx';
+    }else{data='\ufeff'+rows.map(csvLine).join('\r\n');name='نتائج-القراءة.csv'}
+    await dl.save({filename:name,data:data});flash(b,'تم الحفظ');
+  }catch(e){flash(b,e&&e.code==='declined'?'أُلغي الحفظ':'تعذّر الحفظ، استعمل نسخ الجدول')}
+};
+$('clr').onclick=function(){
+  var b=this,t='مسح كل النتائج (قسم جديد)';
+  if(b.dataset.c){delete b.dataset.c;b.textContent=t;saved=[];absent={};persistAbs();persist();drawList();fillRoster();return}
+  b.dataset.c=1;b.textContent='اضغط مرة أخرى للتأكيد';
+  setTimeout(function(){if(b.dataset.c){delete b.dataset.c;b.textContent=t}},2500);
+};
+$('copy').onclick=function(){
+  var t=rowsData().map(function(a){return a.join('\t')}).join('\n');
+  var done=function(){$('copy').textContent='تم النسخ';setTimeout(function(){$('copy').textContent='نسخ الجدول'},1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){prompt('انسخ الجدول:',t)});else prompt('انسخ الجدول:',t);
+};
+</script>
+</body>
+</html>
